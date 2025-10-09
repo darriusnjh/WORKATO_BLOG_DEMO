@@ -1,5 +1,10 @@
+from flask import Flask, jsonify, request
+from flask_cors import CORS
 import json
 import os
+
+app = Flask(__name__)
+CORS(app)
 
 TASKS_FILE = 'tasks.json'
 
@@ -15,84 +20,59 @@ def save_tasks(tasks):
     with open(TASKS_FILE, 'w') as f:
         json.dump(tasks, f, indent=2)
 
-def create_task(description):
-    """Create a new task."""
+@app.route('/api/tasks', methods=['GET'])
+def get_tasks():
+    """Get all tasks."""
     tasks = load_tasks()
-    task_id = len(tasks) + 1
+    return jsonify(tasks)
+
+@app.route('/api/tasks', methods=['POST'])
+def create_task():
+    """Create a new task."""
+    data = request.get_json()
+    description = data.get('description', '')
+    
+    if not description:
+        return jsonify({'error': 'Description is required'}), 400
+    
+    tasks = load_tasks()
+    task_id = max([task['id'] for task in tasks], default=0) + 1
     task = {'id': task_id, 'description': description}
     tasks.append(task)
     save_tasks(tasks)
-    print(f"Task created: {task_id}. {description}")
+    
+    return jsonify(task), 201
 
-def delete_task(task_id):
-    """Delete a task by ID."""
-    tasks = load_tasks()
-    tasks = [task for task in tasks if task['id'] != task_id]
-    save_tasks(tasks)
-    print(f"Task {task_id} deleted.")
-
-def edit_task(task_id, new_description):
-    """Edit a task's description."""
+@app.route('/api/tasks/<int:task_id>', methods=['PUT'])
+def update_task(task_id):
+    """Update a task."""
+    data = request.get_json()
+    new_description = data.get('description', '')
+    
+    if not new_description:
+        return jsonify({'error': 'Description is required'}), 400
+    
     tasks = load_tasks()
     for task in tasks:
         if task['id'] == task_id:
             task['description'] = new_description
             save_tasks(tasks)
-            print(f"Task {task_id} updated.")
-            return
-    print(f"Task {task_id} not found.")
+            return jsonify(task)
+    
+    return jsonify({'error': 'Task not found'}), 404
 
-def list_tasks():
-    """Display all tasks."""
+@app.route('/api/tasks/<int:task_id>', methods=['DELETE'])
+def delete_task(task_id):
+    """Delete a task."""
     tasks = load_tasks()
-    if not tasks:
-        print("No tasks found.")
-        return
-    print("\nYour Tasks:")
-    for task in tasks:
-        print(f"{task['id']}. {task['description']}")
-    print()
-
-def main():
-    """Main application loop."""
-    while True:
-        print("\n=== To-Do List ===")
-        print("1. List tasks")
-        print("2. Create task")
-        print("3. Edit task")
-        print("4. Delete task")
-        print("5. Exit")
-        
-        choice = input("\nEnter choice: ").strip()
-        
-        if choice == '1':
-            list_tasks()
-        elif choice == '2':
-            description = input("Enter task description: ").strip()
-            if description:
-                create_task(description)
-        elif choice == '3':
-            list_tasks()
-            try:
-                task_id = int(input("Enter task ID to edit: ").strip())
-                new_description = input("Enter new description: ").strip()
-                if new_description:
-                    edit_task(task_id, new_description)
-            except ValueError:
-                print("Invalid task ID.")
-        elif choice == '4':
-            list_tasks()
-            try:
-                task_id = int(input("Enter task ID to delete: ").strip())
-                delete_task(task_id)
-            except ValueError:
-                print("Invalid task ID.")
-        elif choice == '5':
-            print("Goodbye!")
-            break
-        else:
-            print("Invalid choice.")
+    original_length = len(tasks)
+    tasks = [task for task in tasks if task['id'] != task_id]
+    
+    if len(tasks) == original_length:
+        return jsonify({'error': 'Task not found'}), 404
+    
+    save_tasks(tasks)
+    return '', 204
 
 if __name__ == '__main__':
-    main()
-
+    app.run(debug=True, port=5000)
