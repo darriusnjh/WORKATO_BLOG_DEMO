@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './App.css';
+import Login from './Login';
+import Register from './Register';
 
 const API_URL = 'http://localhost:5000/api/tasks';
 
@@ -8,19 +10,57 @@ function App() {
   const [newTask, setNewTask] = useState('');
   const [editingId, setEditingId] = useState(null);
   const [editingText, setEditingText] = useState('');
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [token, setToken] = useState('');
+  const [username, setUsername] = useState('');
+  const [showLogin, setShowLogin] = useState(true);
 
   useEffect(() => {
-    fetchTasks();
+    const savedToken = localStorage.getItem('token');
+    const savedUsername = localStorage.getItem('username');
+    
+    if (savedToken && savedUsername) {
+      setToken(savedToken);
+      setUsername(savedUsername);
+      setIsAuthenticated(true);
+    }
   }, []);
+
+  useEffect(() => {
+    if (isAuthenticated && token) {
+      fetchTasks();
+    }
+  }, [isAuthenticated, token]);
 
   const fetchTasks = async () => {
     try {
-      const response = await fetch(API_URL);
+      const response = await fetch(API_URL, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
       const data = await response.json();
       setTasks(data);
     } catch (error) {
       console.error('Error fetching tasks:', error);
     }
+  };
+
+  const handleLogin = (newToken, newUsername) => {
+    setToken(newToken);
+    setUsername(newUsername);
+    setIsAuthenticated(true);
+    localStorage.setItem('token', newToken);
+    localStorage.setItem('username', newUsername);
+  };
+
+  const handleLogout = () => {
+    setToken('');
+    setUsername('');
+    setIsAuthenticated(false);
+    setTasks([]);
+    localStorage.removeItem('token');
+    localStorage.removeItem('username');
   };
 
   const createTask = async (e) => {
@@ -32,6 +72,7 @@ function App() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify({ description: newTask }),
       });
@@ -47,6 +88,9 @@ function App() {
     try {
       await fetch(`${API_URL}/${id}`, {
         method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
       });
       setTasks(tasks.filter((task) => task.id !== id));
     } catch (error) {
@@ -72,6 +116,7 @@ function App() {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify({ description: editingText }),
       });
@@ -84,10 +129,26 @@ function App() {
     }
   };
 
+  if (!isAuthenticated) {
+    return showLogin ? (
+      <Login onLogin={handleLogin} onSwitchToRegister={() => setShowLogin(false)} />
+    ) : (
+      <Register onRegister={() => {}} onSwitchToLogin={() => setShowLogin(true)} />
+    );
+  }
+
   return (
     <div className="App">
       <div className="container">
-        <h1>To-Do List</h1>
+        <div className="header">
+          <h1>To-Do List</h1>
+          <div className="user-info">
+            <span className="username">Welcome, {username}!</span>
+            <button onClick={handleLogout} className="btn btn-logout">
+              Logout
+            </button>
+          </div>
+        </div>
 
         <form onSubmit={createTask} className="add-task-form">
           <input
@@ -146,4 +207,3 @@ function App() {
 }
 
 export default App;
-
