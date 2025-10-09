@@ -76,7 +76,7 @@ def register():
         return jsonify({'error': 'Username already exists'}), 400
     
     hashed_password = generate_password_hash(password)
-    users.append({'username': username, 'password': hashed_password})
+    users.append({'username': username, 'password': hashed_password, 'description': ''})
     save_users(users)
     
     return jsonify({'message': 'User registered successfully'}), 201
@@ -169,6 +169,41 @@ def delete_task(current_user, task_id):
     
     save_tasks(tasks)
     return '', 204
+
+@app.route('/api/profile', methods=['GET'])
+@token_required
+def get_profile(current_user):
+    """Get profile information for the current user."""
+    users = load_users()
+    user = next((u for u in users if u['username'] == current_user), None)
+    
+    if not user:
+        return jsonify({'error': 'User not found'}), 404
+    
+    tasks = load_tasks()
+    task_count = len([task for task in tasks if task.get('user') == current_user])
+    
+    return jsonify({
+        'username': user['username'],
+        'description': user.get('description', ''),
+        'task_count': task_count
+    })
+
+@app.route('/api/profile', methods=['PUT'])
+@token_required
+def update_profile(current_user):
+    """Update profile description for the current user."""
+    data = request.get_json()
+    new_description = data.get('description', '')
+    
+    users = load_users()
+    for user in users:
+        if user['username'] == current_user:
+            user['description'] = new_description
+            save_users(users)
+            return jsonify({'message': 'Profile updated successfully', 'description': new_description})
+    
+    return jsonify({'error': 'User not found'}), 404
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)

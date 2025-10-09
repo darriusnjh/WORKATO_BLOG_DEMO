@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import './App.css';
 import Login from './Login';
 import Register from './Register';
+import Profile from './Profile';
 
 const API_URL = 'http://localhost:5000/api/tasks';
 
@@ -14,6 +15,7 @@ function App() {
   const [token, setToken] = useState('');
   const [username, setUsername] = useState('');
   const [showLogin, setShowLogin] = useState(true);
+  const [currentView, setCurrentView] = useState('tasks');
 
   useEffect(() => {
     const savedToken = localStorage.getItem('token');
@@ -141,7 +143,7 @@ function App() {
     <div className="App">
       <div className="container">
         <div className="header">
-          <h1>To-Do List</h1>
+          <h1>To-Do List App</h1>
           <div className="user-info">
             <span className="username">Welcome, {username}!</span>
             <button onClick={handleLogout} className="btn btn-logout">
@@ -150,56 +152,77 @@ function App() {
           </div>
         </div>
 
-        <form onSubmit={createTask} className="add-task-form">
-          <input
-            type="text"
-            value={newTask}
-            onChange={(e) => setNewTask(e.target.value)}
-            placeholder="Add a new task..."
-            className="task-input"
-          />
-          <button type="submit" className="btn btn-add">Add</button>
-        </form>
+        <div className="nav-tabs">
+          <button 
+            className={`nav-tab ${currentView === 'tasks' ? 'active' : ''}`}
+            onClick={() => setCurrentView('tasks')}
+          >
+            My Tasks
+          </button>
+          <button 
+            className={`nav-tab ${currentView === 'profile' ? 'active' : ''}`}
+            onClick={() => setCurrentView('profile')}
+          >
+            Profile
+          </button>
+        </div>
 
-        <ul className="task-list">
-          {tasks.map((task) => (
-            <li key={task.id} className="task-item">
-              {editingId === task.id ? (
-                <div className="edit-mode">
-                  <input
-                    type="text"
-                    value={editingText}
-                    onChange={(e) => setEditingText(e.target.value)}
-                    className="task-input"
-                  />
-                  <div className="button-group">
-                    <button onClick={() => saveEdit(task.id)} className="btn btn-save">
-                      Save
-                    </button>
-                    <button onClick={cancelEdit} className="btn btn-cancel">
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="view-mode">
-                  <span className="task-text">{task.description}</span>
-                  <div className="button-group">
-                    <button onClick={() => startEdit(task)} className="btn btn-edit">
-                      Edit
-                    </button>
-                    <button onClick={() => deleteTask(task.id)} className="btn btn-delete">
-                      Delete
-                    </button>
-                  </div>
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
+        {currentView === 'tasks' ? (
+          <>
+            <form onSubmit={createTask} className="add-task-form">
+              <input
+                type="text"
+                value={newTask}
+                onChange={(e) => setNewTask(e.target.value)}
+                placeholder="Add a new task..."
+                className="task-input"
+              />
+              <button type="submit" className="btn btn-add">Add</button>
+            </form>
 
-        {tasks.length === 0 && (
-          <p className="empty-message">No tasks yet. Add one to get started!</p>
+            <ul className="task-list">
+              {tasks.map((task) => (
+                <li key={task.id} className="task-item">
+                  {editingId === task.id ? (
+                    <div className="edit-mode">
+                      <input
+                        type="text"
+                        value={editingText}
+                        onChange={(e) => setEditingText(e.target.value)}
+                        className="task-input"
+                      />
+                      <div className="button-group">
+                        <button onClick={() => saveEdit(task.id)} className="btn btn-save">
+                          Save
+                        </button>
+                        <button onClick={cancelEdit} className="btn btn-cancel">
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="view-mode">
+                      <span className="task-text">{task.description}</span>
+                      <div className="button-group">
+                        <button onClick={() => startEdit(task)} className="btn btn-edit">
+                          Edit
+                        </button>
+                        <button onClick={() => deleteTask(task.id)} className="btn btn-delete">
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+
+            {tasks.length === 0 && (
+              <p className="empty-message">No tasks yet. Add one to get started!</p>
+            )}
+          </>
+        ) : (
+          <Profile token={token} />
         )}
       </div>
     </div>
