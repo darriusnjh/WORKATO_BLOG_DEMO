@@ -8,9 +8,10 @@ venv/
 env/
 ENV/
 
-# Task data
+# Data files
 tasks.json
 users.json
+journals.json
 
 # IDE
 .vscode/
