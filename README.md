@@ -17,6 +17,12 @@ A full-stack to-do list application with user authentication, built with Flask b
   - Persistent storage (JSON file)
   - User-specific tasks (each user sees only their own tasks)
 
+- **User Profile**
+  - View profile information
+  - Add and edit personal description
+  - See total task count
+  - Navigate between tasks and profile views
+
 ## Setup
 
 ### Backend
@@ -57,9 +63,11 @@ The frontend will run on `http://localhost:3000`
 1. Start both the backend and frontend servers
 2. Open `http://localhost:3000` in your browser
 3. Register a new account or login with existing credentials
-4. Add, edit, or delete tasks as needed
-5. All tasks are automatically saved and associated with your user account
-6. Logout to end your session
+4. Use the navigation tabs to switch between "My Tasks" and "Profile"
+5. In the Tasks view: Add, edit, or delete tasks as needed
+6. In the Profile view: View your username, task count, and add/edit your personal description
+7. All tasks and profile information are automatically saved and associated with your account
+8. Logout to end your session
 
 ## API Endpoints
 
@@ -72,6 +80,10 @@ The frontend will run on `http://localhost:3000`
 - `POST /api/tasks` - Create a new task
 - `PUT /api/tasks/<id>` - Update a task
 - `DELETE /api/tasks/<id>` - Delete a task
+
+### Profile (Protected - requires authentication)
+- `GET /api/profile` - Get profile information (username, description, task count)
+- `PUT /api/profile` - Update profile description
 
 ## Security Notes
 
