@@ -3,6 +3,7 @@ import './App.css';
 import Login from './Login';
 import Register from './Register';
 import Profile from './Profile';
+import Journal from './Journal';
 
 const API_URL = 'http://localhost:5000/api/tasks';
 
@@ -160,6 +161,12 @@ function App() {
             My Tasks
           </button>
           <button 
+            className={`nav-tab ${currentView === 'journal' ? 'active' : ''}`}
+            onClick={() => setCurrentView('journal')}
+          >
+            Journal
+          </button>
+          <button 
             className={`nav-tab ${currentView === 'profile' ? 'active' : ''}`}
             onClick={() => setCurrentView('profile')}
           >
@@ -221,6 +228,8 @@ function App() {
               <p className="empty-message">No tasks yet. Add one to get started!</p>
             )}
           </>
+        ) : currentView === 'journal' ? (
+          <Journal token={token} />
         ) : (
           <Profile token={token} />
         )}

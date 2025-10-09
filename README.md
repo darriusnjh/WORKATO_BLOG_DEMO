@@ -1,6 +1,6 @@
-# To-Do List App with User Authentication
+# To-Do List App with User Authentication & Daily Journal
 
-A full-stack to-do list application with user authentication, built with Flask backend and React frontend.
+A full-stack productivity application with task management, daily journaling, and user authentication. Built with Flask backend and React frontend.
 
 ## Features
 
@@ -17,11 +17,19 @@ A full-stack to-do list application with user authentication, built with Flask b
   - Persistent storage (JSON file)
   - User-specific tasks (each user sees only their own tasks)
 
+- **Daily Journal**
+  - Write daily journal entries
+  - Organize entries by date
+  - Edit and delete journal entries
+  - Browse all past entries
+  - Date picker for easy navigation
+  - User-specific journals with privacy
+
 - **User Profile**
   - View profile information
   - Add and edit personal description
   - See total task count
-  - Navigate between tasks and profile views
+  - Navigate between tasks, journal, and profile views
 
 ## Setup
 
@@ -63,11 +71,12 @@ The frontend will run on `http://localhost:3000`
 1. Start both the backend and frontend servers
 2. Open `http://localhost:3000` in your browser
 3. Register a new account or login with existing credentials
-4. Use the navigation tabs to switch between "My Tasks" and "Profile"
-5. In the Tasks view: Add, edit, or delete tasks as needed
-6. In the Profile view: View your username, task count, and add/edit your personal description
-7. All tasks and profile information are automatically saved and associated with your account
-8. Logout to end your session
+4. Use the navigation tabs to switch between "My Tasks", "Journal", and "Profile"
+5. **Tasks view**: Add, edit, or delete tasks as needed
+6. **Journal view**: Write daily journal entries, browse past entries by date, edit or delete entries
+7. **Profile view**: View your username, task count, and add/edit your personal description
+8. All data is automatically saved and associated with your account
+9. Logout to end your session
 
 ## API Endpoints
 
@@ -84,6 +93,13 @@ The frontend will run on `http://localhost:3000`
 ### Profile (Protected - requires authentication)
 - `GET /api/profile` - Get profile information (username, description, task count)
 - `PUT /api/profile` - Update profile description
+
+### Journal (Protected - requires authentication)
+- `GET /api/journals` - Get all journal entries for the authenticated user
+- `GET /api/journals/<date>` - Get journal entry for a specific date
+- `POST /api/journals` - Create a new journal entry
+- `PUT /api/journals/<id>` - Update a journal entry
+- `DELETE /api/journals/<id>` - Delete a journal entry
 
 ## Security Notes
 

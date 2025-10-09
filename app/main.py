@@ -13,6 +13,7 @@ app.config['SECRET_KEY'] = 'your-secret-key-change-in-production'
 
 TASKS_FILE = 'tasks.json'
 USERS_FILE = 'users.json'
+JOURNALS_FILE = 'journals.json'
 
 def load_tasks():
     """Load tasks from JSON file."""
@@ -37,6 +38,18 @@ def save_users(users):
     """Save users to JSON file."""
     with open(USERS_FILE, 'w') as f:
         json.dump(users, f, indent=2)
+
+def load_journals():
+    """Load journals from JSON file."""
+    if os.path.exists(JOURNALS_FILE):
+        with open(JOURNALS_FILE, 'r') as f:
+            return json.load(f)
+    return []
+
+def save_journals(journals):
+    """Save journals to JSON file."""
+    with open(JOURNALS_FILE, 'w') as f:
+        json.dump(journals, f, indent=2)
 
 def token_required(f):
     """Decorator to protect routes with JWT authentication."""
@@ -204,6 +217,96 @@ def update_profile(current_user):
             return jsonify({'message': 'Profile updated successfully', 'description': new_description})
     
     return jsonify({'error': 'User not found'}), 404
+
+@app.route('/api/journals', methods=['GET'])
+@token_required
+def get_journals(current_user):
+    """Get all journal entries for the current user."""
+    journals = load_journals()
+    user_journals = [journal for journal in journals if journal.get('user') == current_user]
+    # Sort by date, most recent first
+    user_journals.sort(key=lambda x: x.get('date', ''), reverse=True)
+    return jsonify(user_journals)
+
+@app.route('/api/journals/<date>', methods=['GET'])
+@token_required
+def get_journal_by_date(current_user, date):
+    """Get journal entry for a specific date."""
+    journals = load_journals()
+    journal = next((j for j in journals if j.get('user') == current_user and j.get('date') == date), None)
+    
+    if journal:
+        return jsonify(journal)
+    return jsonify({'date': date, 'content': ''}), 200
+
+@app.route('/api/journals', methods=['POST'])
+@token_required
+def create_journal(current_user):
+    """Create a new journal entry."""
+    data = request.get_json()
+    date = data.get('date', '')
+    content = data.get('content', '')
+    
+    if not date:
+        return jsonify({'error': 'Date is required'}), 400
+    
+    journals = load_journals()
+    
+    # Check if entry already exists for this date
+    existing = next((j for j in journals if j.get('user') == current_user and j.get('date') == date), None)
+    if existing:
+        return jsonify({'error': 'Journal entry already exists for this date'}), 400
+    
+    journal_id = max([journal.get('id', 0) for journal in journals], default=0) + 1
+    journal = {
+        'id': journal_id,
+        'user': current_user,
+        'date': date,
+        'content': content,
+        'created_at': datetime.datetime.utcnow().isoformat()
+    }
+    journals.append(journal)
+    save_journals(journals)
+    
+    return jsonify(journal), 201
+
+@app.route('/api/journals/<int:journal_id>', methods=['PUT'])
+@token_required
+def update_journal(current_user, journal_id):
+    """Update a journal entry."""
+    data = request.get_json()
+    new_content = data.get('content', '')
+    
+    journals = load_journals()
+    for journal in journals:
+        if journal.get('id') == journal_id:
+            if journal.get('user') != current_user:
+                return jsonify({'error': 'Unauthorized'}), 403
+            journal['content'] = new_content
+            journal['updated_at'] = datetime.datetime.utcnow().isoformat()
+            save_journals(journals)
+            return jsonify(journal)
+    
+    return jsonify({'error': 'Journal entry not found'}), 404
+
+@app.route('/api/journals/<int:journal_id>', methods=['DELETE'])
+@token_required
+def delete_journal(current_user, journal_id):
+    """Delete a journal entry."""
+    journals = load_journals()
+    original_length = len(journals)
+    
+    journal_to_delete = next((j for j in journals if j.get('id') == journal_id), None)
+    if journal_to_delete and journal_to_delete.get('user') != current_user:
+        return jsonify({'error': 'Unauthorized'}), 403
+    
+    journals = [journal for journal in journals if journal.get('id') != journal_id]
+    
+    if len(journals) == original_length:
+        return jsonify({'error': 'Journal entry not found'}), 404
+    
+    save_journals(journals)
+    return '', 204
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)
