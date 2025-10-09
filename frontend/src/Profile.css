@@ -7,15 +7,17 @@
 }
 
 .profile-card h2 {
-  color: #333;
+  color: var(--text-primary);
   margin-bottom: 2rem;
   text-align: center;
+  transition: color 0.3s ease;
 }
 
 .profile-section {
   margin-bottom: 2rem;
   padding-bottom: 1.5rem;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--border-light);
+  transition: border-color 0.3s ease;
 }
 
 .profile-section:last-of-type {
@@ -25,17 +27,19 @@
 .profile-label {
   display: block;
   font-weight: bold;
-  color: #666;
+  color: var(--text-secondary);
   margin-bottom: 0.5rem;
   font-size: 0.9rem;
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  transition: color 0.3s ease;
 }
 
 .profile-value {
-  color: #333;
+  color: var(--text-primary);
   font-size: 1.1rem;
   margin: 0;
+  transition: color 0.3s ease;
 }
 
 .task-count {
@@ -45,21 +49,25 @@
 }
 
 .profile-description {
-  color: #555;
+  color: var(--text-primary);
   line-height: 1.6;
   margin-bottom: 1rem;
   white-space: pre-wrap;
+  transition: color 0.3s ease;
 }
 
 .profile-textarea {
   width: 100%;
   padding: 0.75rem;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border-color);
   border-radius: 4px;
   font-size: 1rem;
   font-family: inherit;
   resize: vertical;
   margin-bottom: 1rem;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  transition: all 0.3s ease;
 }
 
 .profile-textarea:focus {

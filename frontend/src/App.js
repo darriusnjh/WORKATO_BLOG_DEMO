@@ -17,16 +17,21 @@ function App() {
   const [username, setUsername] = useState('');
   const [showLogin, setShowLogin] = useState(true);
   const [currentView, setCurrentView] = useState('tasks');
+  const [theme, setTheme] = useState('light');
 
   useEffect(() => {
     const savedToken = localStorage.getItem('token');
     const savedUsername = localStorage.getItem('username');
+    const savedTheme = localStorage.getItem('theme') || 'light';
     
     if (savedToken && savedUsername) {
       setToken(savedToken);
       setUsername(savedUsername);
       setIsAuthenticated(true);
     }
+    
+    setTheme(savedTheme);
+    document.body.setAttribute('data-theme', savedTheme);
   }, []);
 
   useEffect(() => {
@@ -64,6 +69,13 @@ function App() {
     setTasks([]);
     localStorage.removeItem('token');
     localStorage.removeItem('username');
+  };
+
+  const toggleTheme = () => {
+    const newTheme = theme === 'light' ? 'dark' : 'light';
+    setTheme(newTheme);
+    localStorage.setItem('theme', newTheme);
+    document.body.setAttribute('data-theme', newTheme);
   };
 
   const createTask = async (e) => {
@@ -146,6 +158,9 @@ function App() {
         <div className="header">
           <h1>To-Do List App</h1>
           <div className="user-info">
+            <button onClick={toggleTheme} className="btn btn-theme" title="Toggle theme">
+              {theme === 'light' ? '🌙' : '☀️'}
+            </button>
             <span className="username">Welcome, {username}!</span>
             <button onClick={handleLogout} className="btn btn-logout">
               Logout
