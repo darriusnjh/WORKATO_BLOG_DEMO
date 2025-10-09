@@ -10,6 +10,7 @@ ENV/
 
 # Task data
 tasks.json
+users.json
 
 # IDE
 .vscode/
