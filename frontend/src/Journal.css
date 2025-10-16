@@ -11,25 +11,30 @@
 
 .journal-sidebar {
   width: 300px;
-  background: #f9f9f9;
+  background: var(--bg-tertiary);
   border-radius: 8px;
   padding: 1.5rem;
   overflow-y: auto;
+  transition: background-color 0.3s ease;
 }
 
 .journal-sidebar h3 {
   margin-top: 0;
   margin-bottom: 1rem;
-  color: #333;
+  color: var(--text-primary);
+  transition: color 0.3s ease;
 }
 
 .date-picker {
   width: 100%;
   padding: 0.75rem;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border-color);
   border-radius: 4px;
   font-size: 1rem;
   margin-bottom: 1rem;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  transition: all 0.3s ease;
 }
 
 .date-picker:focus {
@@ -45,14 +50,15 @@
 
 .no-entries {
   text-align: center;
-  color: #999;
+  color: var(--text-tertiary);
   padding: 1rem;
   font-size: 0.9rem;
+  transition: color 0.3s ease;
 }
 
 .journal-list-item {
-  background: white;
-  border: 1px solid #ddd;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
   border-radius: 4px;
   padding: 0.75rem;
   cursor: pointer;
@@ -78,18 +84,20 @@
 
 .journal-preview {
   font-size: 0.85rem;
-  color: #666;
+  color: var(--text-secondary);
   line-height: 1.4;
+  transition: color 0.3s ease;
 }
 
 .journal-main {
   flex: 1;
   display: flex;
   flex-direction: column;
-  background: white;
+  background: var(--bg-secondary);
   border-radius: 8px;
   padding: 1.5rem;
   overflow: hidden;
+  transition: background-color 0.3s ease;
 }
 
 .journal-header {
@@ -98,13 +106,15 @@
   align-items: center;
   margin-bottom: 1rem;
   padding-bottom: 1rem;
-  border-bottom: 2px solid #eee;
+  border-bottom: 2px solid var(--border-light);
+  transition: border-color 0.3s ease;
 }
 
 .journal-header h2 {
   margin: 0;
-  color: #333;
+  color: var(--text-primary);
   font-size: 1.5rem;
+  transition: color 0.3s ease;
 }
 
 .button-group {
@@ -185,12 +195,15 @@
   flex: 1;
   width: 100%;
   padding: 1rem;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border-color);
   border-radius: 4px;
   font-size: 1rem;
   font-family: inherit;
   line-height: 1.6;
   resize: none;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  transition: all 0.3s ease;
 }
 
 .journal-textarea:focus {
@@ -201,12 +214,13 @@
 .journal-display {
   flex: 1;
   padding: 1rem;
-  background: #f9f9f9;
+  background: var(--bg-tertiary);
   border-radius: 4px;
   white-space: pre-wrap;
   line-height: 1.6;
-  color: #333;
+  color: var(--text-primary);
   overflow-y: auto;
+  transition: all 0.3s ease;
 }
 
 /* Responsive design */

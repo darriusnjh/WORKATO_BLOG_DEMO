@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import './Auth.css';
+import Clock from './Clock';
 
 function Login({ onLogin, onSwitchToRegister }) {
   const [username, setUsername] = useState('');
@@ -33,6 +34,7 @@ function Login({ onLogin, onSwitchToRegister }) {
 
   return (
     <div className="auth-container">
+      <Clock />
       <div className="auth-card">
         <h2>Login</h2>
         <form onSubmit={handleSubmit}>
