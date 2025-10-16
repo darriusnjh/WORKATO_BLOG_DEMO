@@ -4,6 +4,7 @@ import Login from './Login';
 import Register from './Register';
 import Profile from './Profile';
 import Journal from './Journal';
+import Clock from './Clock';
 
 const API_URL = 'http://localhost:5000/api/tasks';
 
@@ -157,6 +158,7 @@ function App() {
       <div className="container">
         <div className="header">
           <h1>To-Do List App</h1>
+          <Clock />
           <div className="user-info">
             <button onClick={toggleTheme} className="btn btn-theme" title="Toggle theme">
               {theme === 'light' ? '🌙' : '☀️'}
